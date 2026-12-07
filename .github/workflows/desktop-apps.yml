@@ -1,0 +1,70 @@
+# Builds the Phoenix computer app (Windows, macOS, Linux) and puts the installers in the release "desktop"
+# of this public repo, under fixed names, so the website's download buttons always give the newest build.
+# Uses this repo's own token, so no secret is needed.
+name: Desktop apps
+
+on:
+  push:
+    paths: ['desktop/**', '.github/workflows/desktop-apps.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-apps
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: macos-latest
+            target: --mac
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - name: Build installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder ${{ matrix.target }} --publish never
+      - name: Give the files fixed names
+        run: |
+          mkdir -p out
+          shopt -s nullglob
+          for f in dist/*.exe;      do cp "$f" out/Phoenix-Windows.exe; done
+          for f in dist/*.dmg;      do cp "$f" out/Phoenix-macOS.dmg; done
+          for f in dist/*.deb;      do cp "$f" out/Phoenix-Linux.deb; done
+          for f in dist/*.AppImage; do cp "$f" out/Phoenix-Linux.AppImage; done
+          ls -la out
+          test -n "$(ls out)"
+      - name: Upload to the "desktop" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view desktop >/dev/null 2>&1 || gh release create desktop --latest=false --target "$GITHUB_SHA" \
+            --title "Phoenix kompyuter ilovasi (Windows, macOS, Linux)" \
+            --notes "Windows: Phoenix-Windows.exe, macOS: Phoenix-macOS.dmg, Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage." \
+            || sleep 10
+          for i in 1 2 3; do
+            gh release upload desktop out/* --clobber && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

@@ -1,0 +1,98 @@
+{
+  "name": "phoenix-desktop",
+  "productName": "Phoenix",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Phoenix imo-ishora tarjimoni: Windows, macOS va Linux uchun kompyuter ilovasi",
+  "author": "Phoenix",
+  "homepage": "https://project-pheonix-ruby.vercel.app/",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.3.2",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "uz.phoenix.desktop",
+    "productName": "Phoenix",
+    "copyright": "Phoenix",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "artifactName": "Phoenix-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Phoenix",
+      "runAfterFinish": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSCameraUsageDescription": "Phoenix imo-ishoralarni tanish uchun kameradan foydalanadi.",
+        "NSMicrophoneUsageDescription": "Phoenix gapni subtitrga aylantirish uchun mikrofondan foydalanadi."
+      }
+    },
+    "dmg": {
+      "title": "Phoenix"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Utility",
+      "icon": "build/icon.png",
+      "synopsis": "Imo-ishora tarjimoni",
+      "maintainer": "Phoenix <phoenix@localhost>"
+    },
+    "publish": null
+  }
+}
